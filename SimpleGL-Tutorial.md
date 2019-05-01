@@ -55,15 +55,10 @@ ObjId my_box2 = s.add_obj(Shape::box, myColor);
 Some shapes can have additional non-default parameters. Like the pyramid, which defaults to 3 sides. We can change this value, by using the `obj_params` type. This type encapsulates all the possible parameters for any kind of object, including custom objects from .obj files and composite objects. Thus it's a bit complicated.
 
 Here's a diagram showing the structure of `obj_params`, where the dotted line means the parent node can be either of the children nodes, and the solid lines mean the child is a field of the parent node:
-```mermaid
-graph TD;
-A(obj_params) --> B(comp)
-A --> C(glp_params)
-C -.-> D(params)
-C -.->  E(string)
-D --> F(sides)
-D --> G(accuracy)
-```
+<p align="center">
+    <img src="../../blob/master/images/mermaid-diagram-20190501120256.svg"/>
+</p>
+
 That is to say, the `obj_params` contains two fields, `comp` which is a vector of `ObjId`s and `glp_params`, where `glp_params` is a variant of `params` and string and where `params` has two integer fields, `sides` and `accuracy`.
 
 Here's an example where we create a pyramid object that has a non-default number of sides:
