@@ -248,7 +248,10 @@ Returns the smoothed average framerate.
 std::chrono::milliseconds getDeltaFrameTime()
 ```
 Returns the last measurement of the time between two rendered frames in std::chrono::milliseconds.
-
+```C++
+void setShadows(bool enableShadow)
+```
+Toggles on/off the shadows functionality for a scene. Shadows are by default on, so to turn them off, use this function and pass in false.
 ### Example Usage
 ```C++
 Scene s;
