@@ -1,7 +1,7 @@
 # Overview
 SimpleGL is a simpler, beginner-friendly version of OpenGL. 
 
-This API functions as the user documentation and will detail all the methods available from the SimpleGL library and include brief descriptions and some sample code.
+This API functions as the user documentation and will detail all the methods available from the SimpleGL library and include brief descriptions and some sample code. For SimpleGL implementation details see the [Maintainer's Notes](https://github.com/Lahav174/SimpleGL/wiki/Maintainer's-Notes).
 
 # The Scene Object
 ```C++
@@ -9,7 +9,7 @@ Scene(char *vs = nullptr, char *fs = nullptr,
 	const int width = 800, const int height = 600, 
 	bool use_full_ctrl = false);
 ```
-To construct a scene object, which any use of SimpleGL functionality requires, you can specify the various parameters yourself or use the default values as shown above by simply using: 
+To construct a scene object, which any usage of SimpleGL requires, you can specify the various parameters yourself or use the default values by doing: 
 ```C++
 Scene s();
 ```
