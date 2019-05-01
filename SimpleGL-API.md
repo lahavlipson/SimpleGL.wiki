@@ -6,31 +6,31 @@ This API functions as the user documentation and will detail all the methods ava
 # The Scene Object
 ```C++
 Scene(char *vs = nullptr, char *fs = nullptr, 
-	const int width = 800, const int height = 600, 
-	bool use_full_ctrl = false);
+      const int width = 800, const int height = 600, 
+      bool use_full_ctrl = false);
 ```
-To construct a scene object, which any usage of SimpleGL requires, you can specify the various parameters yourself or use the default values by doing: 
+To construct a `Scene` object, which any usage of SimpleGL requires, you can specify the various parameters yourself or use the default values by doing: 
 ```C++
-Scene s();
+Scene s;
 ```
 
-The argument `vs` is the filepath to the vertex shader, `fs` is the filepath to the frag shader, `width` is the screen width of the resulting render viewbox, `height` is the screen height of the resulting render viewbox and `use_full_ctrl` determines whether or not the key control features are enabled (detailed in the last [section](#interactive-key-controls)). The shader files are needed by OpenGL, for more information please see the corresponding OpenGL documentation ([Frag Shader Wiki](https://www.khronos.org/opengl/wiki/Fragment_Shader) and [Vertex Shader Wiki](https://www.khronos.org/opengl/wiki/Vertex_Shader)). Their construction and explanation is outside the scope of this documentation.
+The argument `vs` is the filepath to the vertex shader, `fs` is the filepath to the fragment shader, `width` is the screen width of the resulting render viewbox, `height` is the screen height of the resulting render viewbox and `use_full_ctrl` determines whether or not the key control features are enabled (detailed in the last [section](#interactive-key-controls)). The shader files are needed by OpenGL; for more information, please see the corresponding OpenGL documentation ([Fragment Shader Wiki](https://www.khronos.org/opengl/wiki/Fragment_Shader) and [Vertex Shader Wiki](https://www.khronos.org/opengl/wiki/Vertex_Shader)). Their construction and explanation is outside the scope of this documentation.
 
-The construction of the Scene object does more than just create a Scene object, it also executes much of the boilerplate set-up code that OpenGL requires.
+The constructor of the `Scene` object executes the boilerplate set-up code that OpenGL requires, including window creation and shader program compiling and linking.
 
-The Scene object destructor will perform all the necessary cleanup and OpenGL teardown and is automatically called when the created Scene instance goes out of scope.
+The destructor of the `Scene` class will perform all the necessary cleanup and release the acquired resources when the created `Scene` instance goes out of scope.
 
 # Renderable Objects
 ## Adding/Creating an Object
-Within the Scene class there is an instance method, `add_obj()` that is used in order to create/add any object to the scene:
+Within the Scene class, `add_obj()` is a method for adding an object to be rendered in the scene:
 
 ```C++
 ObjId add_obj(obj_type t, 
-	const color c = {0.4, 0.4, 0.4}, 
-	obj_params params = obj_params());
+              const color c = {0.4, 0.4, 0.4}, 
+              obj_params params = obj_params());
 ```
 
-This method takes an `obj_type` which is of type `std::variant<Shape, std::string>`. The string option is for loading objects from .obj files in which case each object has a user defined name that is specified with this string. This name identifies the unique objects loaded from files. For a built-in shape or composite object, specify the Shape type, where Shape is an enum that can be any of the following:
+This method takes an `obj_type`, which is a `typedef` of `std::variant<Shape, std::string>`. The string option is for adding custom objects from .obj files. Each object is uniquely associated with a string literal. For a built-in shape or composite object, specify the `Shape` option. `Shape` is an `enum` that can be any of the following:
 * sphere
 * truncatedCone
 * cylinder
@@ -42,20 +42,22 @@ This method takes an `obj_type` which is of type `std::variant<Shape, std::strin
 
 These shapes are exactly what they sound like. Composite objects are detailed in [this](#making-a-composite-object) section.
 
-The second parameter, color, is a glm::vec3 type that specifies the RGB value color of an object. It has the default value shown above. Creating a color object is simple:
+The second parameter is the object's color. The type `color` is a `typedef` of `glm::vec3`, which represents the RGB values of a color. We give it a default value (a gray color) as shown above. Creating a `color` object is simple:
 ```C++
 color myColor = glm::vec3(0.8, 0.6, 0.8);
 ```
 
-`obj_params` is a type that holds the parameters for an object. This parameter has a default value as well. It has two fields, 1) a `glp_params` field of type `std::variant<params, std::string>` and 2) a `comp` field only used for building composite objects (detailed [here](#making-a-composite-object)). 
+`obj_params` is a type that holds the parameters for an object. This parameter has a default value as well. It has two fields, 1) a `glp_params` field of type `std::variant<params, std::string>` and 2) a `comp` field only used for building composite objects (details [here](#making-a-composite-object)). 
 
 `glp_params` is either a `params` type or a string. For objects loaded from .obj files, the `glp_params` must be provided and must be a string set to the filepath to the .obj file's location. 
 
-If using a built-in shape or a composite shape, the  `glp_params` can be set to `params` which contains two integer fields, `accuracy` and `sides`. 
+If using a built-in shape, the  `glp_params` can be set to `params` which contains two integer fields, `accuracy` and `sides`: 
 
-`accuracy` determines how much data it takes to describe an object, and thus what the resolution of the object will be when it's rendered. This field will affect the following shapes: sphere, truncatedCone, cylinder,  and cone.
+- `accuracy` determines how accurate we want to represent an object as a geometry, and thus what the resolution of the object will be when it's rendered. This field will affect the following shapes: sphere, truncatedCone, cylinder, and cone.
 
-`sides` determines the number of sides for those built-in shapes that can accommodate a variable number of sides, currently this field only affects the pyramid shape. These fields are ignored for the shapes that are not affected by one or both of these two fields.
+- `sides` determines the number of sides for those built-in shapes that can accommodate a variable number of sides. Currently, this field only affects the pyramid shape. 
+
+These fields are ignored for the shapes that are not affected by one or both of these two fields.
 
 Here's sample code using a custom `obj_params` and default (empty) params to construct a pyramid and a sphere. 
 ```C++
