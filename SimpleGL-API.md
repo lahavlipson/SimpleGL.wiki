@@ -262,24 +262,43 @@ s.setCallback(printFramerate);
 ```
 # Interactive Key Controls
 **Space bar**: default to cycle through different shape categories, e.g. box, pyramid, obj1, obj2, composite
+
 **Down arrow key**: move to specific instances of the current shape category
+
 **Left arrow key**: previous instance in the current shape category
+
 **Right arrow key**: next instance in the current shape category
+
 **Up arrow key**: move to top level, cycling through shape categories again
+
 **W A S D**: move the camera up, left, down, right
+
 **Cursor**: change the viewing direction of the camera
+
 **H**: hide/remove the current instance or all instances in this category
+
 **U**: unhide the current instance or all instances in this category
+
 **P**: print the render info associated with the current instance
+
 **0**: toggles the shadow rendering on/off.
+
 **1**: decrease the current instance's X position
+
 **2**: increase the current instance's X position
+
 **3**: decrease the current instance's Y position
+
 **4**: increase the current instance's Y position
+
 **5**: decrease the current instance's Z position
+
 **6**: increase the current instance's Z position
+
 **7**: rotate the current instance around X axis
+
 **8**: rotate the current instance around Y axis
+
 **9**: rotate the current instance around Z axis
 
 ------
