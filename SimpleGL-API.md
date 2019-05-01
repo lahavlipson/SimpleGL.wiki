@@ -14,7 +14,7 @@ To construct a scene object, which any use of SimpleGL functionality requires, y
 Scene s();
 ```
 
-The argument `vs` is the filepath to the vertex shader, `fs` is the filepath to the frag shader, `width` is the screen width of the resulting render viewbox, `height` is the screen height of the resulting render viewbox and `use_full_ctrl` determines whether or not the key control features are enabled (detailed below in the corresponding section). The shader files are needed by OpenGL, for more information please see the corresponding OpenGL documentation ([Frag Shader Wiki](https://www.khronos.org/opengl/wiki/Fragment_Shader) and [Vertex Shader Wiki](https://www.khronos.org/opengl/wiki/Vertex_Shader)). Their construction and explanation is outside the scope of this documentation.
+The argument `vs` is the filepath to the vertex shader, `fs` is the filepath to the frag shader, `width` is the screen width of the resulting render viewbox, `height` is the screen height of the resulting render viewbox and `use_full_ctrl` determines whether or not the key control features are enabled (detailed in the last [section](#interactive-key-controls)). The shader files are needed by OpenGL, for more information please see the corresponding OpenGL documentation ([Frag Shader Wiki](https://www.khronos.org/opengl/wiki/Fragment_Shader) and [Vertex Shader Wiki](https://www.khronos.org/opengl/wiki/Vertex_Shader)). Their construction and explanation is outside the scope of this documentation.
 
 The construction of the Scene object does more than just create a Scene object, it also executes much of the boilerplate set-up code that OpenGL requires.
 
@@ -260,11 +260,33 @@ void printFramerate(Scene *scene_ptr) {
 }
 s.setCallback(printFramerate);
 ```
+# Interactive Key Controls
+**Space bar**: default to cycle through different shape categories, e.g. box, pyramid, obj1, obj2, composite
+**Down arrow key**: move to specific instances of the current shape category
+**Left arrow key**: previous instance in the current shape category
+**Right arrow key**: next instance in the current shape category
+**Up arrow key**: move to top level, cycling through shape categories again
+**W A S D**: move the camera up, left, down, right
+**Cursor**: change the viewing direction of the camera
+**H**: hide/remove the current instance or all instances in this category
+**U**: unhide the current instance or all instances in this category
+**P**: print the render info associated with the current instance
+**0**: toggles the shadow rendering on/off.
+**1**: decrease the current instance's X position
+**2**: increase the current instance's X position
+**3**: decrease the current instance's Y position
+**4**: increase the current instance's Y position
+**5**: decrease the current instance's Z position
+**6**: increase the current instance's Z position
+**7**: rotate the current instance around X axis
+**8**: rotate the current instance around Y axis
+**9**: rotate the current instance around Z axis
+
 ------
 ### Note 
 See [Maintainer's Notes](https://github.com/Lahav174/SimpleGL/wiki/Maintainer's-Notes) for documentation on SimpleGL implementation details.
 
-See [Tutorial](https://github.com/Lahav174/SimpleGL/wiki/Tutorial) for a walkthrough detailing how to write your first SimpleGL program.
+See [SimpleGL Tutorial](https://github.com/Lahav174/SimpleGL/wiki/SimpleGL-Tutorial) for a walkthrough detailing how to write your first SimpleGL program.
+
 
 > Written with [StackEdit](https://stackedit.io/).
-
