@@ -212,7 +212,7 @@ std::error_condition render()
 This function is simply used like this:
 ```C++
 Scene s;
-\\ some code to add renderable objects
+// some code to add renderable objects
 s.render();
 ```
 `render()` runs in a loop where each loop run renders the frame once. The loop is only interrupted when `glfwWindowShouldClose()` becomes true, which happens when the user tries to close the resulting render window (ie. by hitting the esc key). This GLFW function is further documented [here](https://www.glfw.org/docs/latest/group__window.html#ga24e02fbfefbb81fc45320989f8140ab5).
@@ -259,9 +259,9 @@ s.setCallback(printFramerate);
 ```
 ------
 ### Note 
-See the [Maintainer's Notes](https://github.com/Lahav174/SimpleGL/wiki/Maintainer's-Notes) for documentation on SimpleGL implementation details.
+See [Maintainer's Notes](https://github.com/Lahav174/SimpleGL/wiki/Maintainer's-Notes) for documentation on SimpleGL implementation details.
 
-See the [Tutorial](https://github.com/Lahav174/SimpleGL/wiki/Tutorial) for a walkthrough detailing how to write your first SimpleGL program.
+See [Tutorial](https://github.com/Lahav174/SimpleGL/wiki/Tutorial) for a walkthrough detailing how to write your first SimpleGL program.
 
 > Written with [StackEdit](https://stackedit.io/).
 
