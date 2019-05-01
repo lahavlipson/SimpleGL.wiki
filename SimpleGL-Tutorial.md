@@ -1,13 +1,12 @@
 
-# SimpleGL Tutorial
-## Introduction
+# Introduction
 OpenGL, the most prevalent graphics specification, is used to render 3D scenes, and can be leveraged to make animations like movies and visualizations of physics simulations and interactive video games. However, current OpenGL implementation libraries are hard to learn and use due to the high level of customizability and functionality offered, even though much of this customizability isn't needed for the majority of use cases.
 
 SimpleGL is a beginner-friendly, easy to use wrapper around GLFW, an open source implementation of OpenGL. By abstracting away and defaulting parts of OpenGL, SimpleGL significantly decreases the ramp up time for learning how to write a graphics program compared to barebones GLFW and dramatically decreases the lines of code needed to write a graphics program for those use cases that don't require extreme customizability.
 
 This tutorial will walk through the writing of a simple graphics program from start to finish. It assumes the reader has worked with C++ before. For the full source code see (TODO: put in repo).
 
-## Required Environment and Preliminary Steps
+# Required Environment and Preliminary Steps
 
 - C++17
 - clang: macOS version `Apple LLVM version 10.0.1 (clang-1001.0.46.3)`
@@ -18,8 +17,8 @@ Make sure you have all of the above installed. Then, download the source code in
 
 (You can run `make clean` if you ever need to remove all the created files.)
 
-## Creating the Program
-### Setting up the Scene
+# Creating the Program
+## Setting up the Scene
 Create a file named `hellosimplegl.cpp`. Include "simplegl.hpp" in the program and set up a main function. All of SimpleGL is inside the sgl namespace, so we can use `using namespace sgl` to make it easier to use SimpleGL functions.
 So far, the file should look like this:
 ```C++
@@ -34,7 +33,7 @@ To start using SimpleGL create a Scene object (let's use the default values--for
 Scene s; // default screen size is 800 x 600
 ```
 Everything you want to see at the end on the screen, needs to get added to the Scene object, which is also what ultimately handles rendering all the objects it contains.
-### Adding objects to the Scene
+## Adding objects to the Scene
 Objects in SimpleGL are called identified and operated on by their `ObjId`. These objects can be one of the types provided by SimpleGL (sphere, truncated cone, cylinder, cone, pyramid, torus, box, composite). Composite is a special type of object that is made of two or more objects. You can also add a custom object which can be initialized from a .obj file.
 
 The default objects, with the exception of composite, can be created with default parameters.
@@ -92,7 +91,7 @@ obj_params oparamKitten;
 oparamKitten.glp_params = "/path/to/test/obj_files/kitten.obj"; // replace this with your filepath
 ObjId my_kitten = s.add_obj("kitten", myColor, oparamKitten);
 ```
-### Transforming the objects
+## Transforming the objects
 So far we have only added objects to the scene. Now let's move them to a different area of the screen, scale, or rotate them. These transformations are accomplished via transformation functions that operate on an `ObjId` type. They are documented in detail in the  [API](https://github.com/Lahav174/SimpleGL/wiki/SimpleGL-API). Here we will explore a few transformations by example.
 
 Let's translate and scale the pyramid we just added.
@@ -102,7 +101,7 @@ my_pyramid.scale(0.5);
 ```
 TODO add more here
 
-### Rendering the scene
+## Rendering the scene
 
 At this point we are satisfied with the transformations and are ready to render the scene. This is a simple one line call:
 ```C++
@@ -110,7 +109,7 @@ s.render();
 ``` 
 This call will open up a window with the scene rendered when you run the program. The window will be open until you close it (you can do so by hitting the esc key). You can use your mouse or the keyboard controls stated in the README to move around the scene and manipulate the view and objects.
 
-## Compile and Execute the Program
+# Compile and Execute the Program
 
  We will need to link with -lSimplegl when compiling. 
 
