@@ -444,4 +444,4 @@ See [Maintainer's Notes](https://github.com/Lahav174/SimpleGL/wiki/Maintainer's-
 
 See [SimpleGL Tutorial](https://github.com/Lahav174/SimpleGL/wiki/SimpleGL-Tutorial) for a walk-through on how to write your first program using SimpleGL.
 
-> Written with [StackEdit](https://stackedit.io/) and [Typora]([http://typora.io](http://typora.io)).
+> Written with [StackEdit](https://stackedit.io/) and [Typora](http://typora.io/).
