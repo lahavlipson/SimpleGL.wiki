@@ -122,7 +122,7 @@ s.add_obj(Shape::pyramid, my_color, oparams);
 
 ### Add a Composite
 
-To add a composite object, which is an object comprised of two or more other objects, you must first make the sub-objects separately using `add_obj()`. After we have a list of `ObjId`s returned by the previous  `add_obj()` calls, we can pass that as the `comp` field in `obj_params` to combine these objects into a single composite object.. 
+To add a composite object, which is an object comprised of two or more other objects, you must first make the sub-objects separately using `add_obj()`. After we have a list of `ObjId`s returned by the previous  `add_obj()` calls, we can pass that as the `comp` field in `obj_params` to combine these objects into a single composite object.
 
 Here's an example:
 ```C++
@@ -135,7 +135,7 @@ ObjId kitten = s.add_obj("kitten", my_color, oparams);
 oparams.comp = {cone, kitten}; // here we reuse oparams because comp doesn't interfere with glp_params
 ObjId c1 = s.add_obj(Shape::composite, my_color, oparams);
 ```
-Thus c1 is your composite object that comprises of a kitten mesh loaded from a .obj file and a built-in cone shape. This composite object can be treated and transformed like any other non-composite object.
+Thus, `c1` is the composite object that comprises of a kitten mesh loaded from a .obj file and a built-in cone shape. This composite object can be treated and transformed like any other non-composite object.
 
 ##  Manipulate Objects in the Scene
 
@@ -255,7 +255,9 @@ Gets the location of the object as a coordinate point`glm::vec3` form.
 bool operator==(const ObjId& b) const
 ```
 Overloaded `==` to allow comparison between two `ObjId`s. This allows unordered STL containers of `ObjId` to be created (one of the two components required to make a custom class hashable; the other is a custom hash function).
+
 ### Other Utility Methods
+
 ```C++
 std::ostream& operator<<(std::ostream& os, transformation& t)
 ```
