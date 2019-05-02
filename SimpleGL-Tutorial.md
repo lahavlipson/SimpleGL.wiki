@@ -56,7 +56,7 @@ Some shapes can have additional non-default parameters. Like the pyramid, which 
 
 Here's a diagram showing the structure of `obj_params`, where the dotted line means the parent node can be either of the children nodes, and the solid lines mean the child is a field of the parent node:
 <p align="center">
-    <img src="https://raw.githubusercontent.com/Lahav174/SimpleGL/master/images/mermaid-diagram-20190501120256.svg" width=20%/>
+    <img src="https://github.com/Lahav174/SimpleGL/blob/master/images/params.png?raw=true" width=20%/>
 </p>
 
 That is to say, the `obj_params` contains two fields, `comp` which is a vector of `ObjId`s and `glp_params`, where `glp_params` is a variant of `params` and string and where `params` has two integer fields, `sides` and `accuracy`.
