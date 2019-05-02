@@ -82,22 +82,28 @@ ObjId add_obj(obj_type t,
 
 The first parameter is of type `obj_type`, which is an alias for `std::variant<Shape, std::string>`. For a built-in primitive or composite object, specify the `Shape` option. The `string` option acts as the unique identifier for each custom mesh loaded from a .obj file. 
 
-The second parameter is the object's color. The type `color`, which is an alias for `glm::vec3`, represents the RGB values of a color. In this method, we give it a default value (a gray color) as shown above. 
+The second parameter is the object's color. The type `color`, which subclasses `glm::vec3`, represents the RGB values of a color. In this method, we give it a default value (a gray color) as shown above. 
 
-To create a `color` object, simply do:
+To create a `color` object, simply do one of the following:
 ```C++
-color my_color = glm::vec3(0.8, 0.6, 0.8);
+color my_color(0.8, 0.6, 0.8); // rgb [0,1]
+color my_color_255(100, 250, 230); // rgb [0,255]
+color my_color_hex(0x47BECB); // rgb hex
 ```
 
-The third parameter is of type `obj_params`, which holds the parameters for creating an object. It has two fields: 
-1. a `glp_params` field of type `std::variant<params, std::string>`. `glp_params` is either a `params` or a string. For geometry primitives, `glp_params` should be `params`; for custom meshes loaded from .obj files, it must be set to a string that represents the filepath to the .obj file to be loaded in. 
-2. a `comp` field of type `components`, which is an alias of `std::vector<ObjId>`. This list of `ObjId`s point to the components that form this composite object. For composite objects, `comp` must be provided. 
+The third parameter is of type `obj_params`, which holds the parameters for creating an object. It has several fields:
+
+- `accuracy, int `
+- `sides, int`
+- `filepath, std::string`
+
+- `comp, std::vector<ObjId>` 
 
 `add_obj()` returns an `ObjId` which can be used to refer to the object just added to the scene. This is useful when we want to manipulate an object later on, but if users don't want to perform further transformations on this object, there is no need to store this return value because the object will be added to the scene regardless. If it happens that the object creation failed, an error will be thrown and needs to be handled separately. 
 
 ### Add a Built-in Shape
 
-If adding a built-in shape,  `glp_params` should be set to a `params` object which contains two integer fields, `accuracy` and `sides`: 
+If adding a built-in shape,  `params` should be set to an `obj_params` object with the two integer fields, `accuracy` and `sides`, set:
 
 - `accuracy` determines how accurate we want to represent an object as a geometry, and thus what the resolution of the object will be when it's rendered. This field will affect the following shapes: sphere, truncatedCone, cylinder, and cone. For other shapes, this field will be ignored.
 
@@ -110,13 +116,11 @@ s.add_obj(Shape::sphere, my_color); // my_color defined above
 
 // construct custom obj_params
 obj_params oparams;
-params p = {.accuracy = 7};
-oparams.glp_params = p;
+oparams.accuracy = 7;
 // add another sphere
 s.add_obj(Shape::sphere, my_color, oparams);
 // add a pyramid
-p = {.sides = 7};
-oparams.glp_params = p;
+oparams.sides = 7;
 s.add_obj(Shape::pyramid, my_color, oparams);
 ```
 
@@ -128,8 +132,7 @@ Here's an example:
 ```C++
 // add the cone and the kitten mesh first
 ObjId cone = s.add_obj(Shape::cone, my_color); // my_color defined above
-obj_params oparams;
-oparams.glp_params = "/path/to/kitten.obj";
+oparams.filepath = "/path/to/kitten.obj";
 ObjId kitten = s.add_obj("kitten", my_color, oparams);
 // then combine them into a composite
 oparams.comp = {cone, kitten}; // here we reuse oparams because comp doesn't interfere with glp_params
@@ -168,14 +171,14 @@ Shows an object if it was previously hidden.
 ---
 
 ```C++
-void set_color(color c)
+void set_color(const color c)
 ```
 Sets the color of an object to the passed in color parameter. 
 
 ---
 
 ```C++
-void set_model(glm::mat4 m)
+void set_model(const glm::mat4 m)
 ```
 This function allows the user to set the model matrix manually without using the provided helper methods below. SimpleGL assumes that the user will not use any helper methods if they are setting the model matrix themselves. SimpleGL abstracts away the details of computing the model matrix, but if the user would like to handle this themselves, this function allows them to do so.
 
@@ -189,63 +192,63 @@ Clears any transformations applied to the object.
 ---
 
 ```C++
-void translate(glm::vec3 translation)
+void translate(const glm::vec3 translation)
 ```
 Translates the object by the passed in translation vector where the parameter determines the (x,y,z) translation amount relative to the current transformation.
 
 ---
 
 ```C++
-void set_translation(glm::vec3 translation)
+void set_translation(const glm::vec3 translation)
 ```
 Translates the object by the passed in translation vector where the parameter determines the (x,y,z) translation amount where the translation is absolute with respect to the initial location.
 
 ---
 
 ```C++
-void scale(glm::vec3 factor)
+void scale(const glm::vec3 factor)
 ```
 Scales the object using the `glm::vec3` parameter that allows scaling factors to be specified for each of the three Cartesian directions (x,y,z) where the scaling is relative to the current transformation.
 
 ---
 
 ```C++
-void scale(double factor)
+void scale(const double factor)
 ```
 Scales the object using a singular double parameter that scales by that factor equally in all three Cartesian directions (x,y,z) where the scaling is relative to the current transformation.
 
 ---
 
 ```C++
-void set_scale(glm::vec3 factor)
+void set_scale(const glm::vec3 factor)
 ```
 Scales the object using th`glm::vec3` parameter that allows scaling factors to be specified for each of the three Cartesian directions (x,y,z) where the scaling is absolute with respect to the initial object.
 
 ---
 
 ```C++
-void set_scale(double factor)
+void set_scale(const double factor)
 ```
 Scales the object using a singular double parameter that scales by that factor equally in all three Cartesian directions (x,y,z) where the scaling is absolute with respect to the initial object.
 
 ---
 
 ```C++
-void rotate(float angle, glm::vec3 axis)
+void rotate(const float angle, const glm::vec3 axis)
 ```
 Rotates the object the given parameter angle around the `glm::vec3` parameter axis where the rotation is relative to the current transformation.
 
 ---
 
 ```C++
-void set_rotation(float angle, glm::vec3 axis)
+void set_rotation(const float angle, const glm::vec3 axis)
 ```
 Rotates the object the given parameter angle around the `glm::vec3` parameter axis where the rotation is absolute with respect to the initial orientation.
 
 ---
 
 ```C++
-glm::vec3 get_loc()
+glm::vec3 get_loc() const
 ```
 Gets the location of the object as a coordinate point`glm::vec3` form.
 
@@ -269,6 +272,14 @@ Overloads `<<` so that transformations can be pretty printed, with each of the f
 std::ostream& operator<<(std::ostream& os, color& c)
 ```
 Overloads `<<` so that object colors can be pretty printed.
+
+---
+
+```C++
+std::ostream& operator<<(std::ostream& os, obj_type& t)
+```
+
+Overloads `<<` so that `obj_type` can be pretty printed.
 
 ## Example Usage
 
@@ -323,15 +334,15 @@ The following functions all act on a `Scene` instance:
 ---
 
 ```C++
-void setCallback(std::function<void(Scene *)> callback)
+void set_callback(std::function<void(Scene *)> callback)
 ```
 Set a user-defined function that takes in a `Scene` pointer and returns void as a callback function; this callback gets called once per render loop (i.e., once per frame). Below is an example:
 
 The callback:
 
 ```C++
-void printFramerate(Scene *scene_ptr) {
-    std::cout << "Framerate: " << scene_ptr->getFramerate() << "\n";
+void print_frame_rate(Scene *scene_ptr) {
+    std::cout << "Framerate: " << scene_ptr->get_frame_rate() << "\n";
 }
 ```
 
@@ -339,7 +350,7 @@ And set it:
 
 ```C++
 Scene s;
-s.setCallback(printFramerate);
+s.set_callback(print_frame_rate);
 ```
 
 ---
@@ -352,35 +363,35 @@ Removes all instances of a certain type of object from the scene, just pass in t
 ---
 
 ```C++
-void setLightPos(const glm::vec3 pos)
+void set_light_pos(const glm::vec3 pos)
 ```
 Sets the light position to the given `glm::vec3` which represents an (x,y,z) coordinate.
 
 ---
 
 ```C++
-void setSmoothing(double smooth)
+void set_smooth(const double smooth)
 ```
-Sets the smoothing factor for the framerate smoothed average calculation. The smoothing factor determines how much the current frame rate affects the averaged framerate. The higher the value, the more smooth the framerate is and the smaller the effect from large changes in framerate. To turn smoothing off, pass in 0.
+Sets the smoothing factor for the framerate smoothed average calculation. The smoothing factor determines how much the current frame rate affects the averaged framerate. The higher the value, the more smooth the framerate is and the smaller the effect from large changes in frame rate. To turn smoothing off, pass in 0.
 
 ---
 
 ```C++
-double getFramerate()
+double get_frame_rate() const
 ```
 Returns the averaged frame rate.
 
 ---
 
 ```C++
-std::chrono::milliseconds getDeltaFrameTime()
+std::chrono::milliseconds get_delta_frame_milli() const
 ```
 Returns the last measurement of the time between two rendered frames in `std::chrono::milliseconds`.
 
 ---
 
 ```C++
-void setShadows(bool enableShadow)
+void set_shadow(bool enable)
 ```
 Toggles on/off the shadows functionality for a scene. Shadows are by default on; to turn them off, use this function and pass in `false`.
 
@@ -444,4 +455,4 @@ See [Maintainer's Notes](https://github.com/Lahav174/SimpleGL/wiki/Maintainer's-
 
 See [SimpleGL Tutorial](https://github.com/Lahav174/SimpleGL/wiki/SimpleGL-Tutorial) for a walk-through on how to write your first program using SimpleGL.
 
-> Written with [StackEdit](https://stackedit.io/) and [Typora](http://typora.io/).
+> Written with [StackEdit](https://stackedit.io/) and [Typora](http://typora.io).
