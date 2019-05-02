@@ -54,8 +54,8 @@ The design decisions for the parameters to create an object also involved some s
 
 This meant that we created a specific `ObjParams` struct that contains all the fields that any creation of an object might require instead of using some simpler parameter list.
 
-## Misc
-
-We decided on error conditions
+# Miscellaneous
+## Error Handling
+We decided on using `error_conditions` and `runtime_error` which are provided by the C++ standard library in order to help the user figure out what went wrong. Particularly, we chose to bubble up errors to the user in cases where it's possible for the user to make mistakes, such as if the user accidentally submits an incorrect filepath for a .obj file, or does not specify some necessary parameter for object creation, or in cases where the underlying GLFW can error out which would impact the overall functionality of the program. User errors are likely to occur in `add_obj()` with all the parameter specification and `render()` is where many of the GLFW functions that can set an error code are called. So we set `add_obj()` to throw a `std::runtime_error` and `render()` will return a `std::error_condition` which will read the GLFW error code. Further, many of the functions that might induce incorrect user input will sanitize user input and not error out. For example, the scale functions can't take a negative scale, but instead of erorring out, we simply don't set the scale if the scale is not valid.
 
 > Written with [StackEdit](https://stackedit.io/) and [Typora](typora.io).
