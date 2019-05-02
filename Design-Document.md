@@ -1,20 +1,18 @@
 # Overview
 
-OpenGL is complex due to its high level of customizability. However, this level of flexibility is not useful for the majority of users and use cases. Our goal is to eliminate boilerplate code and streamline and/or automate a lot of setup and teardown that have been thus far left to the user. That's why we created this library that makes it easier for beginners to get started with OpenGL and named it SimpleGL.
+OpenGL is complex due to its high level of customizability. However, the majority of users and use-cases do not require extensive customizability yet are still burdened with OpenGL's complexity. Our goal is to eliminate the extensive boilerplate code and streamline and/or automate a lot of setup and teardown that have been thus far left to the user. This library makes it simple for beginners to get started with OpenGL, thus it is aptly named SimpleGL.
 
 In this document, we will describe the design challenges we encountered, the decisions we made and why we made them as we implemented the SimpleGL library.
 
 # The Scene Class
 
-We decided that SimpleGL would need an encapsulating object, which we called Scene, which holds all the objects and which can be rendered. This object oriented way of thinking would simplify the intuition for the users. The simple intuition would be that any object you want rendered gets added to a scene. And then the scene can have settings applied to it, like whether or not shadows should be enabled, or what the lighting position is, or whether the extensive key controls should be enabled. These scene wide applications get automatically applied to all objects in that scene. Then finally the full scene (including all its objects) can get rendered in one shot without the user worrying about individual objects..
+We decided that SimpleGL would use object-oriented design to group rendered objects' data and the operations on that data into classes. Furthermore, we modeled the entire scene as an object with its own operations that effect how the entire scene rendered. These scene wide applications get automatically applied to all objects in that scene, or effect shading and lighting. This allows the user to set up and render the full scene (including all its objects) in one shot without the user worrying about low-level rendering details.
 
-By making many of these central methods (ie. `render()`, `add_obj()`) instance methods of the Scene class, we reinforce the understanding that these actions occur on a given scene. Specifically, that we are "rendering" a given scene or adding objects to a given scene.
+By implementing many of the central methods (ie. `render()`, `add_obj()`) for the Scene class, we reinforce the understanding that these actions directly affect a given scene. This way of creating a Scene object and modifying it also makes it easy for us to default and hide all the OpenGL setup and teardown boilerplate in the Scene constructor and destructor. Since any use of SimpleGL will require a Scene object to exist first, all the setup will automatically be done when the user creates a Scene object prior to any work using SimpleGL, and all the teardown will automatically occur when the Scene object goes out of scope.
 
-This way of creating the Scene class also makes it easy for us to default and hide all the OpenGL setup and teardown boilerplate in the Scene constructor and destructor. And since any use of SimpleGL will require a Scene object to exist first, all the setup will automatically be done when the user creates a Scene object prior to any work using SimpleGL, and all the teardown will automatically occur when the Scene object goes out of scope, which will naturally happen when the user is finished working with the scene.
+This encapsulation lets us set default values for the fragment and vertex shaders (a complex yet critical component of OpenGL), lighting and shadows while making these components settable as well.
 
-This encapsulation lets us default the frag and vertex shaders, and have lighting and shadows be default, settable, options as well.
-
-By making `add_obj()` a function that acts on a Scene object, we also make it so that users never need to explicitly create an object. An object only exists when it is added to the scene (at which point it can be hidden). This emphasizes the idea for the user that objects only matter when they exist with relation to the scene. By specifying the type and the parameters in this function, users can specify the details of the added object. So that object specification is easy and intuitive for the user. This also allows us to do automatic cleanup when the Scene goes out of scope and allows us to optimize the way the objects are stored in memory. See the next section for more details about objects.
+By making `add_obj()` a method of the Scene class, our scene class is automatically aware of any objects that are created, and thus the object will be rendered without any extra code from the user (besides the final scene.render() call). This emphasizes the idea for the user that objects only matter when they exist with relation to the scene. A pitfall of OpenGL is that it requires the user to keep track of multiple different relations between vertex and frame buffer objects, bind and un-bind them, and so forth. In contrast to this, SimpleGL handles all relations for the user. By specifying the type and the parameters in this function, users can specify the details of the added object, making object specification easy and intuitive for the user. This also allows us to do automatic cleanup when the Scene goes out of scope and allows us to optimize the way the objects are stored in memory. See the next section for more details about objects.
 
 # Objects
 
@@ -56,6 +54,8 @@ The design decisions for the parameters to create an object also involved some s
 
 This meant that we created a specific `ObjParams` struct that contains all the fields that any creation of an object might require instead of using some simpler parameter list.
 
+## Misc
 
+We decided on error conditions
 
 > Written with [StackEdit](https://stackedit.io/) and [Typora](typora.io).
