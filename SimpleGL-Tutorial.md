@@ -66,7 +66,7 @@ Some shapes can have additional non-default parameters. For example, the pyramid
 Below is a diagram showing the structure of `obj_params`, where the dotted line means the parent node can be either of the children nodes, and the solid lines mean the child is a field of the parent node:
 
 <p align="center">
-<img src="https://github.com/Lahav174/SimpleGL/blob/master/images/params.png?raw=true" width=25%/>
+<img src="https://github.com/Lahav174/SimpleGL/blob/master/images/params.png?raw=true" width=30%/>
 </p>
 
 That is to say, the `obj_params` contains two fields, `comp` which is a vector of `ObjId`s and `glp_params`, where `glp_params` is a variant of `params` and string and where `params` has two integer fields, `sides` and `accuracy`.
@@ -167,15 +167,15 @@ $ ./hellosimplegl
 ```
 A window should then pop up that looks like this:
 <p align="center">
-    <img src="https://github.com/Lahav174/SimpleGL/blob/master/images/hellosimplegl.png?raw=true" width=100%/>
+<img src="https://github.com/Lahav174/SimpleGL/blob/master/images/hellosimplegl.png?raw=true" width=90%/>
 </p>
 
 You can move the camera around the scene either using your cursor or using the `w` (up), `a` (left), `s` (down), and `d` (right) keyboard keys. Move the view downward so that you can see the shadows the objects cast onto the "floor". Move the view upward to see the pyramid and move to the right to see the rest of the purple sphere. 
 
 For the full source code resulting from this tutorial please see `test/src/hellosimplegl.cpp`. Remember to replace the `kitten.obj` filepath with the correct filepath before compiling and executing the file.
 
-####*Hooray! Now you have a running OpenGL program!*
+#### *Hooray! Now you have a running OpenGL program!*
 
-Reach our [API](https://github.com/Lahav174/SimpleGL/wiki/SimpleGL-API) and examples in `test/src/` to find out more about how you can use SimpleGL.
+Read our [API](https://github.com/Lahav174/SimpleGL/wiki/SimpleGL-API) and examples in `test/src/` to find out more about how you can use SimpleGL.
 
-> Written with [StackEdit](https://stackedit.io/).
+> Written with [StackEdit](https://stackedit.io/) and [Typora](http://typora.io/).
