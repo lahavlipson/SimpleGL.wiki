@@ -1,13 +1,61 @@
 # Overview
-This is the design document that addresses the design of SimpleGL and rationale behind our design decisions.
 
-# Motivation of SimpleGL
+OpenGL is complex due to its high level of customizability. However, this level of flexibility is not useful for the majority of users and use cases. Our goal is to eliminate boilerplate code and streamline and/or automate a lot of setup and teardown that have been thus far left to the user. That's why we created this library that makes it easier for beginners to get started with OpenGL and named it SimpleGL.
 
-OpenGL is complex due to its high level of customizability. However, this level of flexibility is not useful for the majority of users and use cases. Our goal is to eliminate boilerplate code and streamline and/or automate a lot of setup and teardown that have been thus far left to the user. Thus, we created this library that makes it easier for beginners to get started with OpenGL and named it SimpleGL.
+In this document, we will describe the design challenges we encountered, the decisions we made and why we made them as we implemented the SimpleGL library.
 
-# Decision 1: Scene class
+# The Scene Class
 
-# Decision 2: BaseObj class
+We decided that SimpleGL would need an encapsulating object, which we called Scene, which holds all the objects and which can be rendered. This object oriented way of thinking would simplify the intuition for the users. The simple intuition would be that any object you want rendered gets added to a scene. And then the scene can have settings applied to it, like whether or not shadows should be enabled, or what the lighting position is, or whether the extensive key controls should be enabled. These scene wide applications get automatically applied to all objects in that scene. Then finally the full scene (including all its objects) can get rendered in one shot without the user worrying about individual objects..
 
-# Decision 3: ObjId class
+By making many of these central methods (ie. `render()`, `add_obj()`) instance methods of the Scene class, we reinforce the understanding that these actions occur on a given scene. Specifically, that we are "rendering" a given scene or adding objects to a given scene.
 
+This way of creating the Scene class also makes it easy for us to default and hide all the OpenGL setup and teardown boilerplate in the Scene constructor and destructor. And since any use of SimpleGL will require a Scene object to exist first, all the setup will automatically be done when the user creates a Scene object prior to any work using SimpleGL, and all the teardown will automatically occur when the Scene object goes out of scope, which will naturally happen when the user is finished working with the scene.
+
+This encapsulation lets us default the frag and vertex shaders, and have lighting and shadows be default, settable, options as well.
+
+By making `add_obj()` a function that acts on a Scene object, we also make it so that users never need to explicitly create an object. An object only exists when it is added to the scene (at which point it can be hidden). This emphasizes the idea for the user that objects only matter when they exist with relation to the scene. By specifying the type and the parameters in this function, users can specify the details of the added object. So that object specification is easy and intuitive for the user. This also allows us to do automatic cleanup when the Scene goes out of scope and allows us to optimize the way the objects are stored in memory. See the next section for more details about objects.
+
+# Objects
+
+Designing objects was an iterative and incremental process. We first added object functionality for built-in shapes, then added object functionality for objects loaded from .obj files, and finally, added object functionality for composite objects. These correspond to the various releases.
+
+## Built-in Shapes
+
+We started designing objects by agreeing that it should be easy for users to add some default, common shapes that are often used in graphics programs. We had a third party library `glp.h` that handled one part of creating some several basic shapes. These later became our original Shape enums: sphere, truncatedCone, cylinder, cone, pyramid, torus, box.
+
+Each shape creation from the third party library however had different parameters specific to that shape. At first we discussed and tried to implement polymorphism with the object types by creating a shape class that had subclasses like cube, pyramid, sphere etc. The shape class would handle all the initialization boilerplate that's shared for the various objects and each subclass would have its own constructor with a unique parameter list (radius for sphere, height for cube, etc.). Each instance of shape would share a shader object, and each class would have its own render methods. Each shape subclass would also contain its own vertex buffers.
+
+Then we realized that templatizing the shape to make the object creation more generic brought with it lots of benefits: we could easily add different types of objects later, achieve better support for composite objects, and write significantly less implementation code. So we pivoted and decided we should remove polymorphism and instead have a generic mesh class that is parameterized by an enum Shape type and build a wrapper around the shape creation library to make the shape interface uniform.
+
+We had originally chosen to have each instance of an object have its own vertex buffer object (VBO) and vertex array object (VAO), which are OpenGL concepts that are necessary to define an object. We later decided to have all instances of a particular object type share their VBO and VAO because these instances could be distinguished by a simple linear transformation. For instance, a cube of side length 5 has the same VBO and VAO as a rectangular prism that has been rotated, scaled and translated. Each instance of each shape is represented by its model matrix, which is a composition of all the linear transformations that distinguishes each cube from the other cubes and each pyramid from the other pyramids, etc. This approach saves a lot of memory on the GPU, and is much faster than having a unique set of vertices for every single shape instance. This sharing of VBOs/VAOs will speed up the rendering time if there are lots of similar objects in a scene. 
+
+In order to have one instance of a VBO and VAO per object type and have different model matrices per object instance, we decided that our mesh class for an object type will store one VBO and VAO, and a list of model matrices and colors for each instance of that type. These mesh objects get created via an `add_mesh()` function in the scene object. The scene object stores the mapping of object types to the respective mesh instance, which holds a VAO, VBO, and a list of model matrices and colors. The scene object then handles all the rendering instead of having the objects handle their own rendering. This means that the shapes don't have their own render methods anymore, but rather the scene does the rendering. 
+
+## .obj Objects
+
+We then wanted to add in objects that were loaded from .obj files. This would greatly extend SimpleGL's functionality because many .obj files already exist as resources for graphics programmers.
+
+Loading objects from .obj files involves some boilerplate code and parts of that is handled by a third party library that we included. We put the calls we made to the third party code into the same uniform interface as the built-in objects above. So that creating an .obj file object uses the same interface as creating a built-in object. However, then we ran up against a question, how do we determine the type of a .obj file object? We can't have them all under the same type or else we would only be able to load one .obj file and the user wouldn't be able to tell the difference between them. So we decided that .obj file objects  would be typed by a string that indicates some user-defined name of that particular object. Thus, we made the `add_mesh()` function take a variant of a string and a Shape enum.
+
+## Composite Objects
+
+And finally, we wanted to add in composite objects, where objects are made of two or more other objects.
+
+Our design decision for this was a bit more complicated because we wanted composite objects to be treated the same way as non-composite objects. The user shouldn't have to rotate one object using a different function than another type of object and so on. They should all be able to use the same transformation functions and should all work with the same add object method, which should still remain the only way to add any object to a scene. This meant we had to change how Objects were handled thus far. 
+
+To handle these issues we decided to have a base object abstract class (`BaseObj`) with a full set of transformation methods which a composite object class would then inherit and the mesh class that handles the built-in and .obj file objects would also inherit. This way all object types would have the same interface while having different internal implementation details (since composite objects have to be transformed in a slightly different way under the hood than non-composite objects).
+
+To access the base object class and yet hide the base object details from the user, we made an `ObjId` class which represents the id to a specific instance of a base object. The `ObjId` class has duplicates of all the transformation functions that the base object interface provides and so now the user only ever has to interact with the `ObjId`s and not the bare objects themselves, and all transformations can be performed on `ObjId` instances, which the `add_obj()` method (which replaced the old `add_mesh()`) will return.
+
+
+
+## Object Creation Parameters
+
+The design decisions for the parameters to create an object also involved some subtlety since we wanted all object creation to be performed through the single `add_obj()` call but various object creation required different parameters and we didn't want the user to have to handle long parameter lists that they might mismanage.
+
+This meant that we created a specific `ObjParams` struct that contains all the fields that any creation of an object might require instead of using some simpler parameter list.
+
+
+
+> Written with [StackEdit](https://stackedit.io/) and [Typora](typora.io).
