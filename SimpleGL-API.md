@@ -492,7 +492,7 @@ In the constructor of the `Scene` class, users can specify whether to enable the
 
 # Error Handling
 
-Functions where user errors are possible and should be explained to the user will either return an error or throw an error. Specifically, `render()` returns a `std::error_condition` whose error message can be checked, and `add_obj()` will throw a `std::runtime_error`. 
+Functions where errors are possible and should be explained to the user will either return an error or throw an error. Specifically, `render()` returns a `std::error_condition` whose error message can be checked, and `add_obj()` will throw a `std::runtime_error`. 
 
 So for user level error handling, check the return value of `render()` and use a try-catch block around the code that adds objects to the scene as shown here:
 
@@ -503,6 +503,7 @@ try {
   std::cout << err.what() << "\n";
 }
 ```
+Errors may either be SimpleGL specific errors or expose underlying errors from GLFW (which SimpleGL uses to perform a lot of the OpenGL functionality).
 
 # Note
 
