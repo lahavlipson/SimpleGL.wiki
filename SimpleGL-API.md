@@ -489,6 +489,20 @@ In the constructor of the `Scene` class, users can specify whether to enable the
 
 **P**: print the `render_info` associated with the current instance; this is for showing the user what kind of manipulation would be necessary to position the objects in the scene to be the desired configuration, and potentially helpful for debugging
 
+# Error Handling
+
+Functions where user errors are possible and should be explained to the user will either return an error or throw an error. Specifically, `render()` returns a `std::error_condition` whose error message can be checked, and `add_obj()` will throw a `std::runtime_error`. 
+
+So for user level error handling, check the return value of `render()` and use a try-catch block around the code that adds objects to the scene as shown here:
+
+```C++
+try {
+  // your code here
+} catch (std::runtime_error& err) {
+  std::cout << err.what() << "\n";
+}
+```
+
 # Note
 
 See [Maintainer's Notes](https://github.com/Lahav174/SimpleGL/wiki/Maintainer's-Notes) for documentation on SimpleGL implementation details.
