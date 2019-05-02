@@ -15,6 +15,7 @@
 - [Interactive Key Controls](#interactive-key-controls)
   - [Default Controls](#default-controls)
   - [Optional Controls](#optional-controls)
+- [Error Handling](#error-handling)
 - [Note](#note)
 
 # Overview
