@@ -28,7 +28,7 @@ So far, the file should look like this:
 
 using namespace sgl;
 
-int main(int argc, char** argv){
+int main(int argc, char** argv) {
     // to be filled in...
 }
 ```
@@ -58,7 +58,7 @@ ObjId my_box = s.add_obj(Shape::box);
 For all objects, you can also specify a non-default color using the `color` type, which is an alias for `glm::vec3`, a 3-element vector that specifies the RGB values of a color. 
 ```C++
 // add a default box with a color
-color my_color = glm::vec3(0.6, 0.6, 0.6);
+color my_color(0.6, 0.6, 0.6);
 ObjId my_box2 = s.add_obj(Shape::box, my_color);
 ```
 Some shapes can have additional non-default parameters. For example, the pyramid defaults to have 3 sides. We can change the number of sides of a pyramid by using the `obj_params` type. This type encapsulates all the possible parameters for any kind of object, including custom objects from .obj files and composite objects, so it's a bit complicated. 
@@ -75,9 +75,8 @@ Here's an example where we create a pyramid object that has a non-default number
 ```C++
 // add pyramid with 7 sides 
 obj_params oparams;
-params p = {.sides = 7};
-oparams.glp_params = p;
-ObjId my_pyramid = s.add_obj(Shape::pyramid, my_color, oparams); 
+oparams.sides = 7;
+ObjId my_pyramid = s.add_obj(Shape::pyramid, my_color, oparams);
 ```
 As you can see we set the `sides` field here which requires creating an `obj_params` and a `params` and then setting the `sides` field in `params` and then assigning our `params` variable to our `obj_params`'s `glp_params` field.
 
@@ -95,7 +94,7 @@ Creating a composite object is as simple as creating the objects you want to com
 We can also load objects from .obj files using the right settings of `obj_params` and `add_obj()`. If you don't have your own .obj file you want to load, the SimpleGL repository has several .obj files to choose from in `test/obj_files/`. Pick one and get the filepath of that file. Here we chose to use kitten.obj
 ```C++
 obj_params op_kitten;
-op_kitten.glp_params = "/path/to/test/obj_files/kitten.obj"; // replace this with your filepath
+op_kitten.filepath = "/path/to/test/obj_files/kitten.obj"; // replace this with your filepath
 ObjId my_kitten = s.add_obj("kitten", my_color, op_kitten);
 ```
 
@@ -167,7 +166,7 @@ $ ./hellosimplegl
 ```
 A window should then pop up that looks like this:
 <p align="center">
-<img src="https://github.com/Lahav174/SimpleGL/blob/master/images/hellosimplegl.png?raw=true" width=90%/>
+<img src="https://github.com/Lahav174/SimpleGL/blob/master/images/hello_simplegl.png?raw=true" width=90%/>
 </p>
 
 You can move the camera around the scene either using your cursor or using the `w` (up), `a` (left), `s` (down), and `d` (right) keyboard keys. Move the view downward so that you can see the shadows the objects cast onto the "floor". Move the view upward to see the pyramid and move to the right to see the rest of the purple sphere. 
