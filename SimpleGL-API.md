@@ -96,10 +96,10 @@ color my_color_hex(0x47BECB); // rgb hex
 
 The third parameter is of type `obj_params`, which holds the parameters for creating any object. It has several fields:
 
-- `accuracy, int `
-- `sides, int`
-- `filepath, std::string`
-- `comp, std::vector<ObjId>` 
+- `accuracy, int`: used for some types of built-in objects
+- `sides, int`: used for some types of built-in objects
+- `filepath, std::string`: used for .obj file loaded objects
+- `comp, std::vector<ObjId>`: used for composite objects
 
 `add_obj()` returns an `ObjId` which can be used to refer to the object just added to the scene. This is useful when we want to manipulate an object later on, but if users don't want to perform further transformations on this object, there is no need to store this return value because the object will be added to the scene regardless. If it happens that the object creation failed, an error will be thrown and needs to be handled separately. 
 
