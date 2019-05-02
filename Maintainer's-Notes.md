@@ -117,3 +117,5 @@ SimpleGL in its current state is far from being complete. Here I will discuss so
 4. Provide multi-threading support
 
 These are things that we wanted to get in but didn't have time to, but feel free to add more functionalities as long as it stays true the our principle of making OpenGL simple. 
+
+> Written with [Typora](typora.io).
