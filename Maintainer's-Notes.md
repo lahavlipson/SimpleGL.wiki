@@ -1,10 +1,8 @@
-Self link: [Maintainer's Notes](https://github.com/Lahav174/SimpleGL/wiki/Maintainer's-Notes) for documentation on SimpleGL implementation details.
+See [Design Document](https://github.com/Lahav174/SimpleGL/wiki/Design-Document) for SimpleGL design considerations.
 
-See [Design Document](https://github.com/Lahav174/SimpleGL/wiki/Design-Document) for design considerations into implementing SimpleGL.
+See [SimpleGL API](https://github.com/Lahav174/SimpleGL/wiki/SimpleGL-API) for SimpleGL user documentation.
 
-See [SimpleGL API](https://github.com/Lahav174/SimpleGL/wiki/SimpleGL-API) for documentation for SimpleGL users.
-
-See [SimpleGL Tutorial](https://github.com/Lahav174/SimpleGL/wiki/SimpleGL-Tutorial) for a walk-through on how to write your first program using SimpleGL.
+See [SimpleGL Tutorial](https://github.com/Lahav174/SimpleGL/wiki/SimpleGL-Tutorial) for a walk-through on how to write your first SimpleGL program.
 
 # Overview
 
@@ -16,9 +14,8 @@ We organize our files as follows:
 
 - `./`: README, LICENSE, Makefile, etc.
 - `include/`: contains all the required third party libraries
-- `src/`: contains all the `.cpp` and `.hpp` files
+- `src/`: contains all the `.cpp` and `.hpp` files that make up SimpleGL
 - `test/obj_files/`: contains some example .obj files
-
 - `test/shader_files/`: contains examples of GLSL shaders
 - `test/src/`: contains all the tests and demos
 
@@ -26,7 +23,7 @@ Please make sure that files are organized accordingly. Feel free to add subdirec
 
 ## Makefile
 
-Our Makefile will do most things automatically, with one exception that everytime you add a new test under `test/src/`, you'll need to append it to the list of `TESTS` in the Makefile.
+Our Makefile will do most things automatically, with the exception that for every new test under `test/src/`, you'll need to append it to the list of `TESTS` in the Makefile.
 
 Below is how to use the Makefile:
 
@@ -45,33 +42,32 @@ We try to stick to a consistent code style:
 - use camel case for class names, enums, and typedef types
 - use underscores for variable names and method names
 - use all caps for constants and #include guards
-- no more than 80 characters per line
 
-A uniform style will make the code more readable, so we hope you can upheld this principle. 
+Uniform style will make the code more readable, so we hope you follow these guidelines. 
 
 # Scene Setup Boilerplate
 
-If you have worked with OpenGL before, you will know that you need a multitude of method calls that start with "glfw"or "gl". And depending on the specific math library you use, you will write code using that library to deal with the linear algebra. As explained [here](https://github.com/Lahav174/SimpleGL/wiki/SimpleGL-API#the-scene-class), the `Scene` class handles almost all of this boilerplate related to setting up a window, shaders (along with the `Shader` class), and callbacks, among others. 
+If you have worked with OpenGL before, you will know that you need a multitude of method calls that start with "glfw"or "gl". And depending on the specific math library you use, you will write code using that library to deal with the linear algebra. As explained in the [API](https://github.com/Lahav174/SimpleGL/wiki/SimpleGL-API#the-scene-class), the `Scene` class handles almost all of the boilerplate related to setting up a window, shaders (along with the `Shader` class), and callbacks, among others. 
 
-When we implemented this part, we mostly referenced the [LearnOpenGL tutorials](https://learnopengl.com/). These tutorials contain some initial object-oriented design like the `Shader` class, and we adapted them into our own `Shader` and `Scene` classes. 
+When we implemented this part, we mostly referenced [LearnOpenGL tutorials](https://learnopengl.com/). These tutorials contain some initial object-oriented design like the `Shader` class, and we adapted them into our own `Shader` and `Scene` classes. 
 
-As you know from the [design doc](https://github.com/Lahav174/SimpleGL/wiki/Design-Document#overview), SimpleGL aims to simplify OpenGL but at the same time this also reduces the customizability that OpenGL comes with. Here, the window setup portion is pretty mature, but the shading and callback portion can still be greatly customized. 
+As you know from the [design doc](https://github.com/Lahav174/SimpleGL/wiki/Design-Document#overview), SimpleGL aims to simplify OpenGL but at the same time this also reduces the customizability that OpenGL comes with. SimpleGL's window setup portion is pretty mature, but the shading and callback portion can still be greatly customized. 
 
 ## Shading
 
-Right now we preset the shader code to be constant string literals and directly compile and link them at the very beginning. We default the scene to use the hardcoded shaders because programming in GLSL would add another layer of complexity and we want to free the beginner users from thinking about that. We do provide the option for users to pass in their own vertex shader and fragment shader code, but there is no option for more advanced settings like geometry shader. We could augment the current `Scene` class to allow more customizability, but we hope that these changes should not defy the principle that we want to keep this library simple for beginners.
+Right now shader programs are constant string literals and are directly compiled and linked at the very beginning. We default the scene to use the hardcoded shaders because programming in GLSL would add another layer of complexity and we want to free beginners from thinking about that. Shaders are also generally not where simple use cases need flexibility. We do provide the option for users to pass in their own vertex shader and fragment shader code, but there is currently no option for more advanced settings like defining a geometry shader. We could augment the current `Scene` class to allow more customizability, but we hope that these changes will keep this library simple enough for beginners.
 
 ## Callbacks
 
-We preset for error, frame buffer size, key, mouse, and scroll callbacks. One thing to note is that right now the user's mouse is *always* captured (they can't move their cursor outside of the active window), which could very much be undesirable in certain scenarios. We do allow the users to pass in a callback function that will be called at the end of each render loop iteration and to choose whether to enable full key controls, but there is currently no way for them to replace these callbacks with their own. As before, we hope this could be augmented without damaging the simplicity of the library.
+We preset for error, frame buffer size, key, mouse, and scroll callbacks. We also allow the users to pass in a callback function that will be called at the end of each render loop iteration and to choose whether to enable full key controls, but there is currently no way for them to replace these callbacks with their own. As before, we hope this could be augmented without damaging the simplicity of the library.
 
 # `BaseObj`, `ObjId` and OOP
 
-One important aspect of SimpleGL is that it presents an abstract concept of "Object" - which is essentially a bag of triangles - along with a set of operations that users can perform on them. We put a lot of considerations into designing this abstraction and its interface, as documented [here](https://github.com/Lahav174/SimpleGL/wiki/Design-Document#objects). 
+One important aspect of SimpleGL is that it presents an abstract concept of "Object" - which is essentially a bag of triangles represented as an array of vertices - along with a set of operations that users can perform on them. We put a lot of consideration into designing this abstraction and its interface, as documented [here](https://github.com/Lahav174/SimpleGL/wiki/Design-Document#objects). 
 
-`BaseObj` is the resultant abstraction, and we made it an abstract class with virtual functions. Although there is no official concept of abstract class or interface in C++, by making functions virtual, we are essentially following an object-oriented programming paradigm. Object transformations like rotations, translations, and scaling are very common in OpenGL programming, so we provide these functions so that the user can directly call them without worry about the matrix algebra. In addition, we exploit the instancing of OpenGL in the design of `BaseObj` - OpenGL can render multiple instances of the same geometry but with different transformations. 
+`BaseObj` is the resulting abstraction, and we made it an abstract class with virtual functions. Although there is no official concept of abstract class or interface in C++, by making functions virtual, we are essentially following an object-oriented programming paradigm. Object transformations like rotations, translations, and scaling are very common in OpenGL programming, so we provide these functions so that users can directly call them without worrying about the matrix algebra. In addition, we exploit the instancing of OpenGL in the design of `BaseObj` - OpenGL can render multiple instances of the same geometry but with different transformations. 
 
-Then we created two concrete subclasses `Mesh` and `Composite` that inherit from `BaseObj`. These two classes will deal with the actual OpenGL geometry and hold data of them. 
+Then we created two concrete subclasses `Mesh` and `Composite` that inherit from `BaseObj`. These two classes will deal with the actual OpenGL geometry and hold the data for them (ie. the vertex arrays and transformation matrices). 
 
 <p align="center">
 <img src="https://github.com/Lahav174/SimpleGL/blob/master/images/ObjectsDiagram.png" width=100%/>
@@ -79,13 +75,13 @@ Then we created two concrete subclasses `Mesh` and `Composite` that inherit from
 
 ## Meshes
 
-`Mesh` represents a single object entity, either loaded from .obj files or created using `glp` method calls (`glp` is a third party library that we use to help with creating geometry primitives like spheres and cubes). Each `Mesh` instance has the knowledge of its vertex buffer object and its vertex attribute object, and a list of `RenderInfo`s that contains informations about object colors and object transformations which will be used at render time.
+`Mesh` represents a single object entity, either loaded from .obj files or created using `glp` method calls (`glp` is a third party library that we use to help with creating geometry primitives like spheres and cubes). Each `Mesh` instance knows about its vertex buffer object and its vertex attribute object (two ideas fundamental in OpenGL), and a list of SimpleGL specific `RenderInfo`s that contains information about object colors and object transformations to be used at render time.
 
-If you have worked with VBOs and VAOs before, you'll know that there are some boilerplate setup for them, and this is done in `Mesh` constructor and destructor. Right now, the types of geometry primitives you can create are limited to the ones provided by `glp` (listed [here](https://github.com/Lahav174/SimpleGL/wiki/Design-Document#objects)), and once a primitive is added to the scene, all the subsequence instances of this shape would have the same underlying vertices data. This could be undesirable when a user wants to have a pyramid of 3 sides and another of 7 sides, but most of the time it is acceptable, so we leave it as future work. 
+If you have worked with VBOs and VAOs before, you'll know they require boilerplate setup. We moved all this into the `Mesh` constructor and destructor. Right now, the types of geometry primitives you can create are limited to the ones provided by `glp` (listed [here](https://github.com/Lahav174/SimpleGL/wiki/Design-Document#objects)), and once a primitive is added to the scene, all subsequent instances of this shape have the same underlying vertex data. This could be undesirable when a user wants to have a pyramid of 3 sides and another of 7 sides, but most of the time it is acceptable, so we leave it as future work. 
 
 ## Composites
 
-`Composite`, on the other hand, represents an object entity composed of more than one other objects. It does not own any geometry data, but instead keeps track of a list of object references to `Mesh` instances - `ObjId`s. As the name suggests, when transformations are applied to a `Composite` object, the objects it own will also transform accordingly. 
+`Composite`, on the other hand, represents an object entity composed of two or more objects. It does not own any geometry data, but instead keeps track of a list of object references to `Mesh` instances - `ObjId`s. As the name suggests, when transformations are applied to a `Composite` object, the objects it owns will also transform accordingly. 
 
 Composite objects are not rendered because they are essentially groupings of `Mesh` instances; we only render `Mesh` instances in our render loop.
 
@@ -116,10 +112,10 @@ When an error happens, we try to still carry out the task by using defaults, but
 SimpleGL in its current state is far from being complete. Here I will discuss some future work ideas:
 
 1. As mentioned [earlier](#meshes), we want to further allow different underlying data for a single type of primitives
-2. Once we actually allow texture coordinate data, we could think of make a `Texture` class that does the boilerplate
-3. Let the user specify scene configuration through JSON files (or any other formats) and provide the functionality of storing the current scene configuration into a file
+2. Once we actually allow texture coordinate data, we could think about making a `Texture` class that does the boilerplate
+3. Let the user specify scene configuration through JSON files (or any other format) and provide the functionality of storing the current scene configuration into a file
 4. Provide multi-threading support
 
-These are things that we wanted to get in but didn't have time to, but feel free to add more functionalities as long as it stays true the our principle of making OpenGL simple. 
+These are things that we wanted to do but didn't have time to. Feel free to add more functionality as long as it stays true the our principle of making OpenGL simple. 
 
 > Written with [Typora](typora.io).
