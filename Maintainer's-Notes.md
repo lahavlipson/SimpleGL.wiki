@@ -73,6 +73,10 @@ One important aspect of SimpleGL is that it presents an abstract concept of "Obj
 
 Then we created two concrete subclasses `Mesh` and `Composite` that inherit from `BaseObj`. These two classes will deal with the actual OpenGL geometry and hold data of them. 
 
+<p align="center">
+<img src="https://github.com/Lahav174/SimpleGL/blob/master/images/ObjectsDiagram.png" width=100%/>
+</p>
+
 ## Meshes
 
 `Mesh` represents a single object entity, either loaded from .obj files or created using `glp` method calls (`glp` is a third party library that we use to help with creating geometry primitives like spheres and cubes). Each `Mesh` instance has the knowledge of its vertex buffer object and its vertex attribute object, and a list of `RenderInfo`s that contains informations about object colors and object transformations which will be used at render time.
